@@ -3,7 +3,7 @@
 > Rule-based prompt compression — reduce LLM token usage without a model, without an API, without sending data anywhere.
 
 **No model. No API key. Deterministic. Zero dependencies. Your data never leaves your machine.**
-Most prompt compressors (e.g. LLMLingua) run a language model to decide what to cut. This one uses 30+ rule-based algorithms instead, so the same input always gives the same output, it runs in milliseconds, and it is safe for data you can't send anywhere. **At the default level it cut 23% of tokens across 8 real-world prompt types while keeping 94/94 critical instructions** ([benchmark](#benchmark)).
+Most prompt compressors (e.g. LLMLingua) run a language model to decide what to cut. This one uses 30+ rule-based algorithms instead, so the same input always gives the same output, it runs in milliseconds, and it is safe for data you can't send anywhere. **At the default level it cut 22% of tokens across 8 real-world prompt types while keeping 94/94 critical instructions** ([benchmark](#benchmark)).
 
 [![npm](https://img.shields.io/npm/v/prompt-compressor)](https://www.npmjs.com/package/prompt-compressor)
 [![npm MCP](https://img.shields.io/npm/v/prompt-compressor-mcp?label=mcp)](https://www.npmjs.com/package/prompt-compressor-mcp)
@@ -14,7 +14,7 @@ Most prompt compressors (e.g. LLMLingua) run a language model to decide what to 
 
 ---
 
-> 🔧 **Upgrade to 1.0.3 or later.** 1.0.2 and earlier could corrupt ```json blocks at `low` (repeated lines such as `}` or `"qty": 1` were removed as duplicates), and `medium` kept only about 22% of critical facts. Both are fixed and covered by the benchmark and tests.
+> 🔧 **Upgrade to 1.0.4 or later.** 1.0.3 and earlier could delete a rule or ID written after a colon ("Here is the account to use: ACC-7781.") and stripped indentation inside code blocks, which breaks Python/YAML. 1.0.2 and earlier also corrupted ```json blocks at `low` and kept only ~22% of critical facts at `medium`. All fixed and covered by tests and the benchmark.
 
 ## Three ways to use it
 
@@ -86,12 +86,12 @@ Pick a level — every algorithm at or below that risk runs automatically.
 
 | Level | What runs | Measured saving ([benchmark](#benchmark)) |
 |---|---|---|
-| `'none'` | Whitespace, unicode normalization, indentation | 4% avg (0–24%) |
-| `'very-low'` | + Filler lead-ins, phrase shortening, JSON/SQL minify | 9% avg (0–32%) |
-| `'low'` ✅ default | + Hedging removal, code comments, deduplication, stack traces | **23% avg (2–59%)**, 100% of critical facts kept |
-| `'medium'`  | + Near-duplicate removal (fuzzy / n-gram / Levenshtein), TextRank on plain prose only | 24% avg (5–59%), 100% of critical facts kept |
+| `'none'` | Whitespace, unicode normalization, indentation | 2% avg (0–16%) |
+| `'very-low'` | + Filler lead-ins, phrase shortening, JSON/SQL minify | 8% avg (0–32%) |
+| `'low'` ✅ default | + Hedging removal, code comments, deduplication, stack traces | **22% avg (2–56%)**, 100% of critical facts kept |
+| `'medium'`  | + Near-duplicate removal (fuzzy / n-gram / Levenshtein), TextRank on plain prose only | 24% avg (5–56%), 100% of critical facts kept |
 
-> **`medium` = `low` + near-duplicate removal + light summarization of plain prose.** Code blocks, lists, tables, `Key: value` lines, questions, and any sentence with a rule, number, ID or variable are never removed. On the dense prompts in the benchmark it saves about the same as `low` (24% vs 23%) and kept 94/94 critical facts. It helps most on long, chatty prose. *(Before 1.0.3, `medium` chained three summarizers and kept only 22% of critical facts. Upgrade if you used it.)*
+> **`medium` = `low` + near-duplicate removal + light summarization of plain prose.** Code blocks, lists, tables, `Key: value` lines, questions, and any sentence with a rule, number, ID or variable are never removed. On the dense prompts in the benchmark it saves about the same as `low` (24% vs 22%) and kept 94/94 critical facts. It helps most on long, chatty prose. *(Before 1.0.3, `medium` chained three summarizers and kept only 22% of critical facts. Upgrade if you used it.)*
 
 ---
 
@@ -141,11 +141,11 @@ Supported: `{{var}}`, `{var}`, `${var}`, `<tag>`, `[[var]]`, `%VAR%`
 | RAG context (4 retrieved docs) | 431 | 313 | **27%** | $354 | 13/13 ✅ |
 | Agent instructions + tool specs | 333 | 305 | **8%** | $84 | 17/17 ✅ |
 | Tool output (JSON orders) | 448 | 229 | **49%** | $657 | 11/11 ✅ |
-| Code review request (Python) | 292 | 121 | **59%** | $513 | 9/9 ✅ |
+| Code review request (Python) | 292 | 129 | **56%** | $489 | 9/9 ✅ |
 | Production logs + stack trace | 873 | 691 | **21%** | $546 | 9/9 ✅ |
 | Chat history (8 turns) | 310 | 303 | **2%** | $21 | 11/11 ✅ |
-| Email thread to summarize | 327 | 309 | **6%** | $54 | 12/12 ✅ |
-| **Total** | **3,339** | **2,580** | **23%** | **$2,277** | **94/94** |
+| Email thread to summarize | 327 | 310 | **5%** | $51 | 12/12 ✅ |
+| **Total** | **3,339** | **2,589** | **22%** | **$2,250** | **94/94** |
 
 \* At $3 per 1M input tokens. For your model, multiply by (your price ÷ 3). Tokens counted with OpenAI's `o200k_base` tokenizer.
 
@@ -153,8 +153,8 @@ Supported: `{{var}}`, `{var}`, `${var}`, `<tag>`, `[[var]]`, `%VAR%`
 
 | Level | Avg. saved | Must-keep facts kept | JSON blocks intact |
 |---|---:|:---:|:---:|
-| `very-low` | 9% | 94/94 (100%) | 1/1 ✅ |
-| `low` | 23% | 94/94 (100%) | 1/1 ✅ |
+| `very-low` | 8% | 94/94 (100%) | 1/1 ✅ |
+| `low` | 22% | 94/94 (100%) | 1/1 ✅ |
 | `medium` | 24% | 94/94 (100%) | 1/1 ✅ |
 
 "JSON blocks intact" = every ```json block still parses and holds the same data as the original (null / empty fields are removed on purpose).

@@ -175,42 +175,42 @@
       "label": "Code review request (Python)",
       "level": "very-low",
       "before": 292,
-      "after": 223,
-      "saved": 69,
-      "pct": 23.63013698630137,
+      "after": 246,
+      "saved": 46,
+      "pct": 15.753424657534246,
       "factsKept": 9,
       "factsTotal": 9,
       "missing": [],
       "jsonIntact": null,
-      "dollarsPer1MCalls": 207
+      "dollarsPer1MCalls": 138
     },
     {
       "file": "05-code-review.txt",
       "label": "Code review request (Python)",
       "level": "low",
       "before": 292,
-      "after": 121,
-      "saved": 171,
-      "pct": 58.56164383561644,
+      "after": 129,
+      "saved": 163,
+      "pct": 55.821917808219176,
       "factsKept": 9,
       "factsTotal": 9,
       "missing": [],
       "jsonIntact": null,
-      "dollarsPer1MCalls": 513
+      "dollarsPer1MCalls": 489
     },
     {
       "file": "05-code-review.txt",
       "label": "Code review request (Python)",
       "level": "medium",
       "before": 292,
-      "after": 121,
-      "saved": 171,
-      "pct": 58.56164383561644,
+      "after": 129,
+      "saved": 163,
+      "pct": 55.821917808219176,
       "factsKept": 9,
       "factsTotal": 9,
       "missing": [],
       "jsonIntact": null,
-      "dollarsPer1MCalls": 513
+      "dollarsPer1MCalls": 489
     },
     {
       "file": "06-logs.txt",
@@ -315,28 +315,28 @@
       "label": "Email thread to summarize",
       "level": "low",
       "before": 327,
-      "after": 309,
-      "saved": 18,
-      "pct": 5.504587155963303,
+      "after": 310,
+      "saved": 17,
+      "pct": 5.198776758409786,
       "factsKept": 12,
       "factsTotal": 12,
       "missing": [],
       "jsonIntact": null,
-      "dollarsPer1MCalls": 54
+      "dollarsPer1MCalls": 51
     },
     {
       "file": "08-email-thread.txt",
       "label": "Email thread to summarize",
       "level": "medium",
       "before": 327,
-      "after": 309,
-      "saved": 18,
-      "pct": 5.504587155963303,
+      "after": 310,
+      "saved": 17,
+      "pct": 5.198776758409786,
       "factsKept": 12,
       "factsTotal": 12,
       "missing": [],
       "jsonIntact": null,
-      "dollarsPer1MCalls": 54
+      "dollarsPer1MCalls": 51
     }
   ]
 }

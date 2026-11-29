@@ -7,11 +7,11 @@
 | RAG context (4 retrieved docs) | 431 | 313 | **27%** | $354 | 13/13 ✅ |
 | Agent instructions + tool specs | 333 | 305 | **8%** | $84 | 17/17 ✅ |
 | Tool output (JSON orders) | 448 | 229 | **49%** | $657 | 11/11 ✅ |
-| Code review request (Python) | 292 | 121 | **59%** | $513 | 9/9 ✅ |
+| Code review request (Python) | 292 | 129 | **56%** | $489 | 9/9 ✅ |
 | Production logs + stack trace | 873 | 691 | **21%** | $546 | 9/9 ✅ |
 | Chat history (8 turns) | 310 | 303 | **2%** | $21 | 11/11 ✅ |
-| Email thread to summarize | 327 | 309 | **6%** | $54 | 12/12 ✅ |
-| **Total** | **3,339** | **2,580** | **23%** | **$2,277** | **94/94** |
+| Email thread to summarize | 327 | 310 | **5%** | $51 | 12/12 ✅ |
+| **Total** | **3,339** | **2,589** | **22%** | **$2,250** | **94/94** |
 
 \* At $3 per 1M input tokens. For your model, multiply by (your price ÷ 3). Tokens counted with OpenAI's `o200k_base` tokenizer.
 
@@ -19,8 +19,8 @@
 
 | Level | Avg. saved | Must-keep facts kept | JSON blocks intact |
 |---|---:|:---:|:---:|
-| `very-low` | 9% | 94/94 (100%) | 1/1 ✅ |
-| `low` | 23% | 94/94 (100%) | 1/1 ✅ |
+| `very-low` | 8% | 94/94 (100%) | 1/1 ✅ |
+| `low` | 22% | 94/94 (100%) | 1/1 ✅ |
 | `medium` | 24% | 94/94 (100%) | 1/1 ✅ |
 
 "JSON blocks intact" = every ```json block still parses and holds the same data as the original (null / empty fields are removed on purpose).

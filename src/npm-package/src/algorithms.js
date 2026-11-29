@@ -13,11 +13,16 @@
  * @risk none | @savings 5–15%
  */
 export function compressWhitespace(text) {
-  return text
-    .replace(/\r\n/g, "\n").replace(/\r/g, "\n")
-    .replace(/\t/g, " ").replace(/[ \t]+/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n")
+  // Code blocks keep their indentation (Python/YAML break without it);
+  // only trailing spaces are trimmed inside ``` fences.
+  return text.replace(/\r\n?/g, "\n")
+    .split(/(```[\s\S]*?```)/g)
+    .map(p => p.startsWith("```")
+      ? p.replace(/[ \t]+\n/g, "\n")
+      : p.replace(/\t/g, " ").replace(/[ \t]+/g, " ")
+         .replace(/\n{3,}/g, "\n\n")
+         .replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n"))
+    .join("")
     .trim();
 }
 
@@ -46,7 +51,7 @@ export function cleanPunctuation(text) {
   return text
     .replace(/!{2,}/g, "!").replace(/\?{2,}/g, "?")
     .replace(/\.{4,}/g, "...").replace(/,{2,}/g, ",")
-    .replace(/ {2,}/g, " ");
+    .replace(/(\S) {2,}/g, "$1 ");
 }
 
 /**
@@ -100,7 +105,7 @@ export function removeFiller(text) {
   for (const [p, r] of words) out = out.replace(p, r);
   out = out.replace(/\u0000CAP(\s*)(\S)/g, (_, ws, ch) => ws + ch.toUpperCase()).replace(/\u0000CAP/g, "");
   // collapse runs of spaces/tabs only — keep newlines and paragraph structure
-  return out.replace(/[ \t]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return out.replace(/(\S)[ \t]{2,}/g, "$1 ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /**
@@ -132,7 +137,7 @@ export function shortenPhrases(text) {
     [/\bfor the reason that\b/gi, "because"],
   ];
   let out = text;
-  for (const [p, r] of map) out = out.replace(p, r);
+  for (const [p, r] of map) out = out.replace(p, (m) => (/^[A-Z]/.test(m) && r ? r[0].toUpperCase() + r.slice(1) : r));
   return out;
 }
 
@@ -171,7 +176,7 @@ export function removeHedging(text) {
   ];
   let out = text;
   for (const [p, r] of patterns) out = out.replace(p, r);
-  return out.replace(/[ \t]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
+  return out.replace(/(\S)[ \t]{2,}/g, "$1 ").replace(/[ \t]+\n/g, "\n").trim();
 }
 
 /**
@@ -179,16 +184,23 @@ export function removeHedging(text) {
  * Examples: "Here is a...", "I hope this helps", "I'd be happy to help"
  * @risk low | @savings 5–15%
  */
+// A lead-in that carries a rule, number, ID or variable is content, not fluff.
+const KEEP_LEADIN = /\b(?:must|never|always|only|not|don't|do not|cannot|can't|required?)\b|\d|\{\{?|\$\{|%\w+%|\x00/i;
+const unlessCritical = (m) => (KEEP_LEADIN.test(m) ? m : "");
+
 export function removeMetaCommentary(text) {
   const patterns = [
-    [/^(sure[,!]?\s*|of course[,!]?\s*|absolutely[,!]?\s*|certainly[,!]?\s*)/gim, ""],
-    [/^(i('d| would) be happy to (help|assist)[^.!?\n]*[.!?]\s*)/gim, ""],
-    [/^(here('s| is) (a |an |the )?[^.!?\n]*[.!?:]\s*)/gim, ""],
-    [/^(the following (is|are|provides)[^.!?\n]*[.!?:]\s*)/gim, ""],
-    [/^(below (is|are)[^.!?\n]*[.!?:]\s*)/gim, ""],
-    [/(i hope (this|that) (helps?|is helpful)[^.!?\n]*[.!?]\s*)/gi, ""],
-    [/(please (let me know|don't hesitate to ask)[^.!?\n]*[.!?]\s*)/gi, ""],
-    [/(if you have (any )?(further )?(questions?)[^.!?\n]*[.!?]\s*)/gi, ""],
+    // "Sure," / "Of course!" — only with punctuation, so "Surely…"/"Great care…" stay
+    [/^(?:sure|of course|absolutely|certainly)[,!.][ \t]*/gim, ""],
+    [/^i(?:'d| would) be happy to (?:help|assist)[^.!?\n]*[.!?][ \t]*/gim, unlessCritical],
+    // "Here is …" / "The following …" / "Below is …": only a whole lead-in sentence
+    // ending in "." or a line that ends in ":" (never "…: <content>")
+    [/^here(?:'s| is| are) (?:a |an |the )?[^.!?:\n]*(?:\.[ \t]*|:[ \t]*$)/gim, unlessCritical],
+    [/^the following (?:is|are|provides)[^.!?:\n]*(?:\.[ \t]*|:[ \t]*$)/gim, unlessCritical],
+    [/^below (?:is|are)[^.!?:\n]*(?:\.[ \t]*|:[ \t]*$)/gim, unlessCritical],
+    [/i hope (?:this|that) (?:helps?|is helpful)[^.!?\n]*[.!?][ \t]*/gi, unlessCritical],
+    [/please (?:let me know|don't hesitate to ask)[^.!?\n]*[.!?][ \t]*/gi, unlessCritical],
+    [/if you have (?:any )?(?:further )?questions?[^.!?\n]*[.!?][ \t]*/gi, unlessCritical],
   ];
   let out = text;
   for (const [p, r] of patterns) out = out.replace(p, r);
@@ -209,7 +221,7 @@ export function removeParentheticals(text) {
   ];
   let out = text;
   for (const p of patterns) out = out.replace(p, "");
-  return out.replace(/[ \t]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
+  return out.replace(/(\S)[ \t]{2,}/g, "$1 ").replace(/[ \t]+\n/g, "\n").trim();
 }
 
 /**
@@ -316,9 +328,13 @@ export function minifySQL(text) {
  * @risk none | @savings 3–15%
  */
 export function normalizeIndentation(text) {
-  return text.replace(/```[\s\S]*?```/g, block =>
-    block.replace(/^(    )+/gm, m => "  ".repeat(m.length / 4))
-  );
+  // 4-space → 2-space, only for blocks indented in steps of 4 (halving a
+  // 2-space block would merge nesting levels).
+  return text.replace(/```[\s\S]*?```/g, block => {
+    const indents = block.split("\n").map(l => (l.match(/^ +/) || [""])[0].length).filter(n => n > 0);
+    if (!indents.length || indents.some(n => n % 4 !== 0)) return block;
+    return block.replace(/^(    )+/gm, m => "  ".repeat(m.length / 4));
+  });
 }
 
 /**
