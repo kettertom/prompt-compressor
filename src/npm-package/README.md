@@ -8,7 +8,7 @@
 
 **No model. No API key. Deterministic. Zero dependencies. Your data never leaves your machine.** At the default level it cut **22% of tokens across 8 real-world prompt types while keeping 94/94 critical instructions**. See the [benchmark](https://github.com/kettertom/prompt-compressor#benchmark).
 
-> 🔧 **Upgrade to 1.0.4 or later.** 1.0.3 and earlier could delete a rule or ID written after a colon ("Here is the account to use: ACC-7781.") and stripped indentation inside code blocks, which breaks Python/YAML. 1.0.2 and earlier also corrupted ```json blocks at `low` and kept only ~22% of critical facts at `medium`. All fixed and covered by tests and the benchmark.
+> 🔧 **Upgrade to 1.0.5 or later.** 1.0.4 and earlier could cut code after `except SomeError:` or `class X(Exception):` at the default `low` level (it was mistaken for a stack trace). 1.0.3 and earlier could delete a rule or ID written after a colon ("Here is the account to use: ACC-7781.") and stripped indentation inside code blocks, which breaks Python/YAML. 1.0.2 and earlier also corrupted ```json blocks at `low` and kept only ~22% of critical facts at `medium`. All fixed and covered by tests and the benchmark.
 
 ## Install
 
