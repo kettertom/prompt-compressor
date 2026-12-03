@@ -343,7 +343,7 @@ export function normalizeIndentation(text) {
  */
 export function truncateStackTraces(text) {
   return text.replace(
-    /((?:Error|Exception|Traceback)[^\n]*\n)((?:\s+at [^\n]+\n|\s+File "[^"]+", line \d+[^\n]*\n|\s+[^\n]+\n){5,})/g,
+    /((?:Error|Exception|Traceback)[^\n]*\n)((?:\s+at [^\n]+\n|\s+File "[^"]+", line \d+[^\n]*\n(?:\s{4,}[^\n]+\n)?){5,})/g,
     (_, header, stack) => {
       const lines = stack.split("\n").filter(Boolean);
       const kept = lines.slice(0, 4).join("\n");
