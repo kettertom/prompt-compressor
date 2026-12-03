@@ -54,3 +54,12 @@ test('compare_levels returns all four levels; estimate_tokens works; resource re
   const res = await c.readResource({ uri: 'prompt-compressor://levels' });
   assert.ok(JSON.parse(res.contents[0].text).low.includes('hedging'));
 });
+
+test('compress_prompt keeps code after except/Exception lines (regression, lib 1.0.5)', async (t) => {
+  const c = await connect(t);
+  const text = '```python\ntry:\n    v = int(x)\nexcept ValueError:\n    v = 0\n    log(v)\n    a = 1\n    b = 2\n    c = 3\nprint(v)\n```';
+  const r = await c.callTool({ name: 'compress_prompt', arguments: { text } });
+  const { output } = r.structuredContent;
+  assert.ok(!output.includes('more frames'), output);
+  assert.ok(output.includes('c = 3'), output);
+});
