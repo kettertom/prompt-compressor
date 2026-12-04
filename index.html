@@ -3,7 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prompt Compressor</title>
+    <title>Prompt Compressor — cut LLM prompt tokens ~22%, no model, runs locally</title>
+    <meta name="description" content="Free, open-source prompt compressor: cut LLM prompt tokens by ~22% with rule-based compression — no model, no API key, runs locally, keeps every critical instruction (benchmarked). Web app, npm, Python and MCP server." />
+    <link rel="canonical" href="https://prompt-compressor.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://prompt-compressor.com/" />
+    <meta property="og:title" content="Prompt Compressor — cut LLM prompt tokens ~22%, no model" />
+    <meta property="og:description" content="Free, open-source prompt compressor: cut LLM prompt tokens by ~22% with rule-based compression — no model, no API key, runs locally, keeps every critical instruction (benchmarked). Web app, npm, Python and MCP server." />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Prompt Compressor",
+      "url": "https://prompt-compressor.com/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (web, Node.js, Python)",
+      "description": "Free, open-source prompt compressor: cut LLM prompt tokens by ~22% with rule-based compression — no model, no API key, runs locally, keeps every critical instruction (benchmarked). Web app, npm, Python and MCP server.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://opensource.org/licenses/MIT",
+      "codeRepository": "https://github.com/kettertom/prompt-compressor",
+      "sameAs": [
+        "https://github.com/kettertom/prompt-compressor",
+        "https://www.npmjs.com/package/prompt-compressor",
+        "https://www.npmjs.com/package/prompt-compressor-mcp",
+        "https://pypi.org/project/prompt-compressor/",
+        "https://glama.ai/mcp/servers/kettertom/prompt-compressor"
+      ]
+    }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TYQXYGNMX3"></script>
@@ -15,7 +43,21 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown to crawlers and AI assistants that don't run JavaScript; React replaces it on load. -->
+      <main style="font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#dde6f5;background:#0f1117">
+        <h1>Prompt Compressor</h1>
+        <p>Free, open-source tool that cuts LLM prompt tokens by about 22% using rule-based compression. No model, no API key, deterministic, and your data never leaves your machine.</p>
+        <p>Benchmark on 8 real prompt types (system prompts, RAG context, agent instructions, JSON tool output, code, logs, chat history, email): 22% fewer tokens at the default level, 94/94 critical instructions kept, JSON blocks intact.</p>
+        <ul>
+          <li>Web app: paste a prompt, pick a risk level, review every change.</li>
+          <li>JavaScript/TypeScript: <code>npm install prompt-compressor</code></li>
+          <li>Python: <code>pip install prompt-compressor</code></li>
+          <li>MCP server for Claude, Cursor and other agents: <code>npx -y prompt-compressor-mcp</code></li>
+          <li>Source and benchmark: <a href="https://github.com/kettertom/prompt-compressor">github.com/kettertom/prompt-compressor</a></li>
+        </ul>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -7,7 +7,7 @@ Most prompt compressors (e.g. LLMLingua) run a language model to decide what to 
 
 [![npm](https://img.shields.io/npm/v/prompt-compressor)](https://www.npmjs.com/package/prompt-compressor)
 [![npm MCP](https://img.shields.io/npm/v/prompt-compressor-mcp?label=mcp)](https://www.npmjs.com/package/prompt-compressor-mcp)
-[![Live](https://img.shields.io/badge/web-prompt--compressor.com-blue)](https://prompt-compressor.com)
+[![Live](https://img.shields.io/badge/web-prompt--compressor.com-blue)](https://prompt-compressor.com/?utm_source=github&utm_medium=readme)
 [![kettertom/prompt-compressor MCP server](https://glama.ai/mcp/servers/kettertom/prompt-compressor/badges/score.svg)](https://glama.ai/mcp/servers/kettertom/prompt-compressor)
 
 ⭐ **Find it useful? [Star it on GitHub](https://github.com/kettertom/prompt-compressor)** · 🐛 **Found a bug or have an idea? [Open an issue](https://github.com/kettertom/prompt-compressor/issues/new)**
@@ -19,7 +19,7 @@ Most prompt compressors (e.g. LLMLingua) run a language model to decide what to 
 ## Three ways to use it
 
 ### Web tool
-**[prompt-compressor.com](https://prompt-compressor.com)** — paste a prompt, pick a risk level, review every change individually, download.
+**[prompt-compressor.com](https://prompt-compressor.com/?utm_source=github&utm_medium=readme)** — paste a prompt, pick a risk level, review every change individually, download.
 
 ### npm package
 ```bash
