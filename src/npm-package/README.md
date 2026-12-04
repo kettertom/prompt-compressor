@@ -140,7 +140,7 @@ compress("Please {{user_name}}, utilize this in order to process {context}", 'lo
 | `cleanPunctuation` | none | `!!!` → `!`, `???` → `?` |
 | `stripLicenseHeaders` | none | Remove copyright blocks from code |
 | `normalizeIndentation` | none | 4-space → 2-space in code blocks |
-| `removeFiller` | very-low | Remove "please note that", "e.g.", "i.e." clauses |
+| `removeFiller` | very-low | Drop lead-ins like "please note that" / "it is important to note that", keeping the sentence |
 | `shortenPhrases` | very-low | "in order to" → "to", "utilize" → "use" (50+ rules) |
 | `numberWordsToNumerals` | very-low | "twenty" → "20" |
 | `normalizeDates` | very-low | "Monday, Dec 25th 2023" → "2023-12-25" |
