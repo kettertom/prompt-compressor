@@ -94,6 +94,16 @@ for (const level of LEVELS) {
   md2 += `| \`${level}\` | ${((100 * (b - a)) / b).toFixed(0)}% | ${kept}/${total} (${((100 * kept) / total).toFixed(0)}%) | ${jsOk}/${js.length}${jsOk === js.length ? ' ✅' : ' ❌'} |\n`;
 }
 
+// Table 3: what the default level saves per model (prices from prices.json)
+const prices = JSON.parse(await readFile(join(here, 'prices.json'), 'utf8'));
+const savedPerCall = (tb - ta) / low.length;          // avg tokens saved per prompt
+const savedShare = (tb - ta) / tb;                     // fraction of input tokens removed
+const usd = (n) => n >= 100 ? money(n) : '$' + n.toFixed(2);
+let md4 = `| Provider | Model | Input $/1M tokens | Saved per 1M calls† | Saved per 1B prompt tokens |\n|---|---|---:|---:|---:|\n`;
+for (const m of prices.models) {
+  md4 += `| ${m.provider} | ${m.model}${m.note ? ` <sub>(${m.note})</sub>` : ''} | $${m.input.toFixed(2)} | ${usd(savedPerCall * m.input)} | ${usd(savedShare * 1000 * m.input)} |\n`;
+}
+
 const lost = rows.filter((r) => r.missing.length);
 let md3 = lost.length
   ? lost.map((r) => `- \`${r.level}\` · ${r.label}: lost ${r.missing.length}/${r.factsTotal}`).join('\n') + '\n\nThe exact facts lost are listed in [\`bench/results.json\`](results.json).\n'
@@ -112,7 +122,17 @@ ${md2}
 
 Facts lost (if any):
 
-${md3}`;
+${md3}
+### What it saves on each model (default level)
+
+${md4}
+† Per 1M calls with an average prompt from this benchmark (${fmt(Math.round(tb / low.length))} tokens, ${Math.round(savedPerCall)} saved per call). "Per 1B prompt tokens" = ${(100 * savedShare).toFixed(0)}% of what you would have paid for 1B input tokens. Standard list prices for uncached input, checked ${prices.checked} ([\`bench/prices.json\`](prices.json)); output tokens are not affected.
+
+How to read this honestly:
+- **Prompt caching:** input that hits the provider's cache is billed at roughly 2.5–10% of the normal price, so compressing an already-cached static system prompt saves very little. The savings are real for the parts that change every call: RAG context, tool/JSON output, logs, chat history, documents.
+- **Tokenizers differ:** tokens are counted with OpenAI's \`o200k_base\`. Claude and Gemini split text differently, so their exact token counts differ, but the share removed is similar because the same text is removed.
+- Prices change often; update \`bench/prices.json\` and re-run \`npm run bench\`.
+`;
 
 await writeFile(join(here, 'results.md'), out);
 await writeFile(join(here, 'results.json'), JSON.stringify({ tokenizer: 'o200k_base', pricePerMTok: PRICE_PER_MTOK, rows }, null, 2));
