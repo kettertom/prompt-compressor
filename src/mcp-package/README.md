@@ -91,7 +91,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 await createServer().connect(new StdioServerTransport());
 ```
 
-Want the library without MCP? Use [`prompt-compressor`](https://www.npmjs.com/package/prompt-compressor) directly, or try the web tool at **[prompt-compressor.com](https://prompt-compressor.com)**.
+Want the library without MCP? Use [`prompt-compressor`](https://www.npmjs.com/package/prompt-compressor) directly, or try the web tool at **[prompt-compressor.com](https://prompt-compressor.com/?utm_source=npm-mcp&utm_medium=readme)**.
 
 ## License
 

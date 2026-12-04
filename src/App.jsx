@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { compress, estimateTokens, STEP_GROUPS, DEFAULT_OPTS } from "./compression.js";
-import { trackTabSwitch, trackCopy, trackDownload, trackStepToggle, trackSelectAll, trackClearAll, trackRiskGroupSelect } from "./analytics.js";
+import { trackTabSwitch, trackCompress, trackCopy, trackDownload, trackStepToggle, trackSelectAll, trackClearAll, trackRiskGroupSelect } from "./analytics.js";
 import DiffView from "./DiffView.jsx";
 import ReviewDiffView from "./ReviewDiffView.jsx";
 
@@ -181,6 +181,15 @@ export default function App() {
   const tokAfter  = estimateTokens(output);
   const saved     = tokBefore - tokAfter;
   const pct       = tokBefore > 0 ? Math.round((saved / tokBefore) * 100) : 0;
+
+  // Report a compression once the input settles (2s after the last edit), so
+  // typing doesn't send an event per keystroke. Ignore tiny inputs.
+  const lastTracked = useRef("");
+  useEffect(() => {
+    if (tokBefore < 20 || input === lastTracked.current) return;
+    const t = setTimeout(() => { lastTracked.current = input; trackCompress(tokBefore, tokAfter); }, 2000);
+    return () => clearTimeout(t);
+  }, [input, tokBefore, tokAfter]);
   const enabledKeys = ALL_STEPS.filter(s => opts[s.key]);
 
   const selectAll = () => { trackSelectAll(); const u = {}; ALL_STEPS.forEach(s => { u[s.key] = true; }); setOpts(o => ({ ...o, ...u })); };
