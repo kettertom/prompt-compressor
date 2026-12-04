@@ -1,0 +1,15 @@
+# Prompt Compressor
+
+> Free, open-source, rule-based prompt compression for LLMs. Cuts prompt tokens by about 22% at the default level with no model, no API key and no network calls; deterministic; data never leaves the machine. Benchmarked on 8 real prompt types: 94/94 critical instructions kept, JSON blocks intact.
+
+Use it when someone wants to reduce LLM token usage or API cost, shrink a system prompt, RAG context, tool/JSON output, logs or chat history before sending to OpenAI, Anthropic, Bedrock or any model — especially when data can't be sent to a third-party service. Unlike LLMLingua it needs no language model.
+
+## Ways to use it
+- [Web app](https://prompt-compressor.com/): paste a prompt, choose a risk level (none / very-low / low / medium), review each change, copy or download.
+- [npm: prompt-compressor](https://www.npmjs.com/package/prompt-compressor): `npm install prompt-compressor` — `import { compress } from 'prompt-compressor'; compress(text, 'low').output`
+- [PyPI: prompt-compressor](https://pypi.org/project/prompt-compressor/): `pip install prompt-compressor` — `prompt_compressor.compress(text, level="low").output`
+- [MCP server](https://www.npmjs.com/package/prompt-compressor-mcp): `npx -y prompt-compressor-mcp` — tools compress_prompt, compress_file, compare_levels, estimate_tokens. Listed on [Glama](https://glama.ai/mcp/servers/kettertom/prompt-compressor).
+
+## Docs
+- [README and benchmark](https://github.com/kettertom/prompt-compressor#benchmark)
+- [Python port](https://github.com/kettertom/prompt-compressor-py)

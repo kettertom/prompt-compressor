@@ -234,7 +234,10 @@ export default function App() {
       {!isMobile && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 20px", borderRight: "1px solid #252a3d" }}>
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#60a5fa", boxShadow: "0 0 10px #60a5fa99" }}/>
-          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "#eef2f8" }}>Prompt Compressor</span>
+          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.25 }}>
+            <h1 style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "#eef2f8" }}>Prompt Compressor</h1>
+            <span style={{ fontSize: 9, color: "#6b7a9e", whiteSpace: "nowrap" }}>~22% fewer tokens · no model · runs locally</span>
+          </div>
         </div>
       )}
 
