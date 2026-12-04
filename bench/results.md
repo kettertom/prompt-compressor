@@ -28,3 +28,26 @@
 Facts lost (if any):
 
 - None: every must-keep fact survived at every level.
+
+### What it saves on each model (default level)
+
+| Provider | Model | Input $/1M tokens | Saved per 1M calls† | Saved per 1B prompt tokens |
+|---|---|---:|---:|---:|
+| Anthropic | Claude Fable 5.2 | $8.00 | $750 | $1,797 |
+| Anthropic | Claude Opus 5.5 | $4.00 | $375 | $898 |
+| Anthropic | Claude Sonnet 5.5 | $2.00 | $188 | $449 |
+| Anthropic | Claude Haiku 5.5 <sub>(up to 100K-token prompts; $0.50 above)</sub> | $0.10 | $9.38 | $22.46 |
+| OpenAI | GPT-6.2 Astra | $8.00 | $750 | $1,797 |
+| OpenAI | GPT-6.2 Sol | $2.00 | $188 | $449 |
+| OpenAI | GPT-6.1 Terra | $1.00 | $93.75 | $225 |
+| OpenAI | GPT-6 Luna | $0.10 | $9.38 | $22.46 |
+| Google | Gemini 4 Carbon | $4.00 | $375 | $898 |
+| Google | Gemini 3.1 Pro <sub>(prompts up to 200K tokens)</sub> | $2.00 | $188 | $449 |
+| Google | Gemini 3.8 Flash <sub>(intro price until Dec 31, 2026; $1.50 from Jan 1, 2027)</sub> | $0.75 | $70.31 | $168 |
+
+† Per 1M calls with an average prompt from this benchmark (417 tokens, 94 saved per call). "Per 1B prompt tokens" = 22% of what you would have paid for 1B input tokens. Standard list prices for uncached input, checked 2026-12-04 ([`bench/prices.json`](prices.json)); output tokens are not affected.
+
+How to read this honestly:
+- **Prompt caching:** input that hits the provider's cache is billed at roughly 2.5–10% of the normal price, so compressing an already-cached static system prompt saves very little. The savings are real for the parts that change every call: RAG context, tool/JSON output, logs, chat history, documents.
+- **Tokenizers differ:** tokens are counted with OpenAI's `o200k_base`. Claude and Gemini split text differently, so their exact token counts differ, but the share removed is similar because the same text is removed.
+- Prices change often; update `bench/prices.json` and re-run `npm run bench`.

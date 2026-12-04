@@ -1,0 +1,17 @@
+{
+  "checked": "2026-12-04",
+  "note": "Standard list price per 1M uncached input tokens (USD). Update this file when prices change, then run `npm run bench`.",
+  "models": [
+    { "provider": "Anthropic", "model": "Claude Fable 5.2",  "input": 8.00, "cached": 0.20, "source": "https://platform.claude.com/docs/en/about-claude/pricing" },
+    { "provider": "Anthropic", "model": "Claude Opus 5.5",   "input": 4.00, "cached": 0.20, "source": "https://platform.claude.com/docs/en/about-claude/pricing" },
+    { "provider": "Anthropic", "model": "Claude Sonnet 5.5", "input": 2.00, "cached": 0.10, "source": "https://platform.claude.com/docs/en/about-claude/pricing" },
+    { "provider": "Anthropic", "model": "Claude Haiku 5.5",  "input": 0.10, "cached": 0.01, "note": "up to 100K-token prompts; $0.50 above", "source": "https://platform.claude.com/docs/en/about-claude/pricing" },
+    { "provider": "OpenAI",    "model": "GPT-6.2 Astra",     "input": 8.00, "cached": 0.40, "source": "https://openai.com/api/pricing" },
+    { "provider": "OpenAI",    "model": "GPT-6.2 Sol",       "input": 2.00, "cached": 0.10, "source": "https://openai.com/api/pricing" },
+    { "provider": "OpenAI",    "model": "GPT-6.1 Terra",     "input": 1.00, "cached": 0.05, "source": "https://openai.com/api/pricing" },
+    { "provider": "OpenAI",    "model": "GPT-6 Luna",        "input": 0.10, "cached": 0.01, "source": "https://openai.com/api/pricing" },
+    { "provider": "Google",    "model": "Gemini 4 Carbon",   "input": 4.00, "cached": 0.20, "source": "https://ai.google.dev/pricing" },
+    { "provider": "Google",    "model": "Gemini 3.1 Pro",    "input": 2.00, "cached": 0.20, "note": "prompts up to 200K tokens", "source": "https://ai.google.dev/pricing" },
+    { "provider": "Google",    "model": "Gemini 3.8 Flash",  "input": 0.75, "cached": 0.075, "note": "intro price until Dec 31, 2026; $1.50 from Jan 1, 2027", "source": "https://ai.google.dev/pricing" }
+  ]
+}
