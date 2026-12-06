@@ -16,8 +16,7 @@ on:
 
 # Auth: npm trusted publishing (OIDC). Each package on npmjs.com has a trusted
 # publisher set to kettertom/prompt-compressor + release.yml, so no long-lived
-# token is needed. NODE_AUTH_TOKEN stays only as a fallback during the switch;
-# once a release has gone out via OIDC, delete the NPM_TOKEN secret.
+# token is needed (validated with lib 1.0.6 / MCP 1.0.4 on 2026-12-04).
 
 permissions:
   contents: read
@@ -53,8 +52,6 @@ jobs:
       - name: Publish
         if: steps.check.outputs.skip == 'false'
         run: npm publish --access public   # provenance is automatic with trusted publishing
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}   # fallback only; remove after the OIDC switch
 
   mcp:
     name: prompt-compressor-mcp
@@ -91,5 +88,3 @@ jobs:
       - name: Publish
         if: steps.check.outputs.skip == 'false'
         run: npm publish --access public   # provenance is automatic with trusted publishing
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}   # fallback only; remove after the OIDC switch
