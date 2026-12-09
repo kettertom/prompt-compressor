@@ -445,18 +445,23 @@ export function compressUrls(text) {
 // ADVANCED
 // ════════════════════════════════════════════════════════════
 
-export function compressRedundancy(text) {
-  const sentences = text.split(/(?<=[.!?])\s+/);
+// Remove repeated sentences (exact match). Same as the library's
+// deduplicateSentences: keeps every separator so line breaks, paragraphs and
+// ``` fenced blocks survive (the old version joined everything with " ").
+function compressRedundancyBlock(text) {
+  const parts = text.split(/((?<=[.!?])\s+)/);
   const seen = new Set();
-  const result = [];
-  for (const s of sentences) {
+  let out = "";
+  for (let i = 0; i < parts.length; i += 2) {
+    const s = parts[i], sep = parts[i + 1] ?? "";
     const key = s.toLowerCase().replace(/[^a-z0-9\u0590-\u05FF]/g, "");
-    if (key.length < 8 || !seen.has(key)) {
-      seen.add(key);
-      result.push(s);
-    }
+    if (key.length < 8 || !seen.has(key)) { seen.add(key); out += s + sep; }
+    else if (sep.includes("\n") && !/\n\s*$/.test(out)) out = out.replace(/[ \t]*$/, "") + "\n";
   }
-  return result.join(" ").trim();
+  return out.replace(/\n{3,}/g, "\n\n").trim();
+}
+export function compressRedundancy(text) {
+  return outsideFences(text, compressRedundancyBlock);
 }
 
 // ─── Shared core for the 'medium' steps ─────────────────────
