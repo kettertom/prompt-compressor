@@ -1042,21 +1042,25 @@ export const STEP_GROUPS = [
 ];
 
 export const DEFAULT_OPTS = {
-  // structural
+  // Default = the library's 'low' level (the benchmarked one: ~22% fewer
+  // tokens, 94/94 must-keep facts kept, JSON intact). Keep in sync with
+  // LEVELS in src/npm-package/index.js (sentenceDedup = redundancy here).
+  // structural (none)
   whitespace: true, unicode: true, punctuation: true, ansi: false,
-  // language
-  filler: true, hedging: false, phrases: false, meta: false,
-  transitions: false, parentheticals: false, numberWords: false,
-  normalizeDates: false, collapseReps: false,
-  // code
-  codeComments: false, docstrings: false, licenseHeaders: false,
-  jsonMinify: false, nullJsonFields: false, cssMinify: false,
-  sqlMinify: false, htmlTags: false, base64Hex: false,
-  indentNormalize: false, stackTraces: false, typeAnnotations: false,
+  licenseHeaders: true, indentNormalize: true,
+  // language (very-low + low)
+  filler: true, phrases: true, numberWords: true, normalizeDates: true,
+  hedging: true, meta: true, parentheticals: true,
+  transitions: false, collapseReps: false,
+  // code (very-low + low)
+  jsonMinify: true, sqlMinify: true,
+  codeComments: true, docstrings: true, nullJsonFields: true,
+  base64Hex: true, stackTraces: true,
+  cssMinify: false, htmlTags: false, typeAnnotations: false,
   // formatting
   markdown: false, listNormalize: false, urlShorten: false,
-  // advanced
-  lineDedup: false, redundancy: true, levenshtein: false, ngram: false,
+  // advanced (low: line + exact sentence dedup)
+  lineDedup: true, redundancy: true, levenshtein: false, ngram: false,
   fuzzyDedup: false, freqPattern: false, trie: false,
   tfidf: false, textrank: false, extractive: false,
   // params
