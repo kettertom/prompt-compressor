@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { compress, estimateTokens, STEP_GROUPS, DEFAULT_OPTS } from "./compression.js";
-import { trackTabSwitch, trackCompress, trackCopy, trackDownload, trackStepToggle, trackSelectAll, trackClearAll, trackRiskGroupSelect } from "./analytics.js";
+import EXAMPLE_PROMPT from "../bench/prompts/04-tool-output-json.txt?raw";
+import { trackTabSwitch, trackExample, trackCompress, trackCopy, trackDownload, trackStepToggle, trackSelectAll, trackClearAll, trackRiskGroupSelect } from "./analytics.js";
 import DiffView from "./DiffView.jsx";
 import ReviewDiffView from "./ReviewDiffView.jsx";
 
@@ -395,6 +396,10 @@ export default function App() {
                   <span style={{ fontSize: 9, color: "#5a6a90", letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 700 }}>Input</span>
                   <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                     <span style={{ fontSize: 9, color: "#4a5a80" }}>{tokBefore} tok</span>
+                    <button className="btn" onClick={() => { setInput(EXAMPLE_PROMPT); trackExample(); }}
+                      style={{ background: input ? "#1a1e30" : "#123524", color: input ? "#7a8eb0" : "#4ade80", border: `1px solid ${input ? "#252a42" : "#1f6b40"}`, padding: "2px 8px", fontSize: 10, borderRadius: 3 }}>
+                      ▶ Example
+                    </button>
                     <button className="btn" onClick={() => fileInputRef.current?.click()}
                       style={{ background: "#1a1e30", color: "#7a8eb0", border: "1px solid #252a42", padding: "2px 8px", fontSize: 10, borderRadius: 3 }}>
                       ↑ File
@@ -471,6 +476,11 @@ export default function App() {
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <span style={{ fontSize: 10, color: "#4a5a80" }}>{tokBefore.toLocaleString()} tokens</span>
                 <input ref={fileInputRef} type="file" accept=".txt,.md,.json,.js,.ts,.jsx,.tsx,.py,.yaml,.yml,.xml,.html,.css,.sql,.csv" style={{ display: "none" }} onChange={e => handleFile(e.target.files[0])}/>
+                <button className="btn" title="Load a real tool-output prompt (JSON) from the benchmark"
+                  onClick={() => { setInput(EXAMPLE_PROMPT); trackExample(); }}
+                  style={{ background: input ? "#1a1e30" : "#123524", color: input ? "#7a8eb0" : "#4ade80", border: `1px solid ${input ? "#252a42" : "#1f6b40"}`, padding: "3px 10px", fontSize: 11, borderRadius: 4, fontWeight: input ? 400 : 600 }}>
+                  ▶ Try an example
+                </button>
                 <button className="btn"
                   onClick={() => fileInputRef.current?.click()}
                   style={{ background: "#1a1e30", color: "#7a8eb0", border: "1px solid #252a42", padding: "3px 10px", fontSize: 11, borderRadius: 4 }}>

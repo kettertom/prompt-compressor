@@ -15,6 +15,7 @@ function track(eventName, params = {}) {
 }
 
 export const trackTabSwitch       = (tabName)                  => track("tab_switch",            { tab_name: tabName });
+export const trackExample         = ()                         => track("example_load",          { example: "tool_output_json" });
 export const trackCompress        = (before, after)            => track("compress_run",          { tokens_before: before, tokens_after: after, tokens_saved: before - after, reduction_pct: before > 0 ? Math.round(((before - after) / before) * 100) : 0 });
 export const trackCopy            = (before, after)            => track("copy_output",           { tokens_before: before, tokens_after: after, tokens_saved: before - after, reduction_pct: before > 0 ? Math.round(((before - after) / before) * 100) : 0 });
 export const trackDownload        = (before, after)            => track("download_output",       { tokens_before: before, tokens_after: after, tokens_saved: before - after, reduction_pct: before > 0 ? Math.round(((before - after) / before) * 100) : 0 });
