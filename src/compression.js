@@ -98,13 +98,12 @@ export function normalizeUnicode(text) {
 }
 
 export function cleanPunctuation(text) {
-  return text
-    .replace(/!{2,}/g, "!")           // !!! → !
-    .replace(/\?{2,}/g, "?")          // ??? → ?
-    .replace(/\.{4,}/g, "...")        // ..... → ...
-    .replace(/,{2,}/g, ",")           // ,, → ,
-    .replace(/;{2,}/g, ";")
-    .replace(/(\S) {2,}/g, "$1 ");
+  // Only in prose, and only right after a word ("What??" -> "What?"): inside
+  // ``` code, `a ?? b`, `!!x`, `;;` and `,,` are operators/syntax, not typos.
+  return outsideFences(text, (block) => block
+    .replace(/(?<=\S)!{2,}/g, "!").replace(/(?<=\S)\?{2,}(?!=)/g, "?")
+    .replace(/\.{4,}/g, "...").replace(/(?<=\S),{2,}/g, ",").replace(/(?<=\S);{2,}/g, ";")
+  ).replace(/(\S) {2,}/g, "$1 ");
 }
 
 // ════════════════════════════════════════════════════════════
@@ -126,7 +125,7 @@ export function removeFiller(text) {
     /\bin other words[,:]?\s+/gi,
     /\bas mentioned (?:above|earlier|before)[,:]?\s+/gi,
     /\bfor the record[,:]?\s+/gi,
-    /(?<![\w-])note:\s+/gi,
+    /(?:\bplease\s+)?(?<![\w-])note:\s+/gi,   // whole "Please note:", not just "note:"
     /\bkindly\s+/gi,
     /\bfeel free to\s+/gi,
   ];
@@ -313,14 +312,62 @@ export function numberWordsToNumerals(text) {
 // CODE
 // ════════════════════════════════════════════════════════════
 
+// Languages whose line comments start with # (and that have no // comments)
+const HASH_LANGS = /^(?:py|python|python3|rb|ruby|sh|bash|zsh|shell|console|yaml|yml|toml|ini|conf|dockerfile|make|makefile|r|perl|pl|ps1|powershell)$/i;
+// Fences with no code comments at all (in markdown, # is a heading)
+const NO_COMMENT_LANGS = /^(?:md|markdown|text|txt|plain|plaintext|csv|tsv|json|jsonl)$/i;
+
+// Index where a line comment (`//` or `#`) starts, ignoring markers inside
+// '...', "..." and `...` strings; -1 if the line has none. `://` (URLs),
+// `///` and `#{` (Ruby interpolation) are not comments.
+function commentStart(line, marker) {
+  let q = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === "\\") i++; else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'" || c === "`") { q = c; continue; }
+    if (!line.startsWith(marker, i)) continue;
+    if (marker === "//" && (line[i - 1] === ":" || line[i - 1] === "/" || line[i + 2] === "/")) { i++; continue; }
+    if (marker === "#" && (line[i + 1] === "{" || line[i + 1] === "!")) continue;
+    return i;
+  }
+  return -1;
+}
+
+function stripLineComments(code, { slashes, hashes, keepHeadings }) {
+  return code.split("\n").map(line => {
+    if (slashes) {
+      const i = commentStart(line, "//");
+      if (i >= 0) line = line.slice(0, i).replace(/[ \t]+$/, "");
+    }
+    // Outside code fences, "# Title" / "## Rules" is a Markdown heading, not a comment
+    if (hashes && !(keepHeadings && /^\s{0,3}#{1,6}\s+\S/.test(line))) {
+      const i = commentStart(line, "#");
+      // only whole-line # comments (inline "x = 1  # note" stays: # is too ambiguous mid-line)
+      if (i >= 0 && !line.slice(0, i).trim()) line = "";
+    }
+    return line;
+  }).join("\n");
+}
+
+/**
+ * Removes // , # and block comments. String-aware (never cuts "https://x//y" or
+ * "a # b"), keeps Markdown headings outside ``` fences, strips # only in
+ * #-comment languages and // only in the others (Python `a // 2` is division).
+ * @risk low | @savings 5–25%
+ */
 export function stripCodeComments(text) {
-  let out = text;
-  // C/JS/TS single-line comments (not URLs)
-  out = out.replace(/(?<!:)\/\/(?!\/)[^\n]*/g, "");
-  // Block comments
-  out = out.replace(/\/\*[\s\S]*?\*\//g, "");
-  // Python/shell single-line comments
-  out = out.replace(/^(\s*)#(?!!)([^\n]*)/gm, "$1");
+  const out = text.split(/(```[^\n]*\n[\s\S]*?```)/g).map(p => {
+    const m = p.match(/^```([^\n]*)\n([\s\S]*?)```$/);
+    if (!m) return stripLineComments(p, { slashes: true, hashes: true, keepHeadings: true })
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+    const lang = m[1].trim().split(/\s+/)[0] || "";
+    if (NO_COMMENT_LANGS.test(lang)) return p;
+    const hash = HASH_LANGS.test(lang), any = !lang;
+    let code = stripLineComments(m[2], { slashes: !hash, hashes: hash || any, keepHeadings: false });
+    if (!hash) code = code.replace(/\/\*[\s\S]*?\*\//g, "");
+    return "```" + m[1] + "\n" + code + "```";
+  }).join("");
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 
