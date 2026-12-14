@@ -89,9 +89,9 @@ Pick a level — every algorithm at or below that risk runs automatically.
 | `'none'` | Whitespace, unicode normalization, indentation | 2% avg (0–16%) |
 | `'very-low'` | + Filler lead-ins, phrase shortening, JSON/SQL minify | 8% avg (0–32%) |
 | `'low'` ✅ default | + Hedging removal, code comments, deduplication, stack traces | **22% avg (2–56%)**, 100% of critical facts kept |
-| `'medium'`  | + Near-duplicate removal (fuzzy / n-gram / Levenshtein), TextRank on plain prose only | 24% avg (5–56%), 100% of critical facts kept |
+| `'medium'`  | + Near-duplicate removal (fuzzy / n-gram / Levenshtein), TextRank on plain prose only | 23% avg (5–56%), 100% of critical facts kept |
 
-> **`medium` = `low` + near-duplicate removal + light summarization of plain prose.** Code blocks, lists, tables, `Key: value` lines, questions, and any sentence with a rule, number, ID or variable are never removed. On the dense prompts in the benchmark it saves about the same as `low` (24% vs 22%) and kept 94/94 critical facts. It helps most on long, chatty prose. *(Before 1.0.3, `medium` chained three summarizers and kept only 22% of critical facts. Upgrade if you used it.)*
+> **`medium` = `low` + near-duplicate removal + light summarization of plain prose.** Code blocks, lists, tables, `Key: value` lines, questions, and any sentence with a rule, number, ID or variable are never removed. On the dense prompts in the benchmark it saves about the same as `low` (23% vs 22%) and kept 94/94 critical facts. It helps most on long, chatty prose. *(Before 1.0.3, `medium` chained three summarizers and kept only 22% of critical facts. Upgrade if you used it.)*
 
 ---
 
@@ -139,13 +139,13 @@ Supported: `{{var}}`, `{var}`, `${var}`, `<tag>`, `[[var]]`, `%VAR%`
 |---|---:|---:|---:|---:|:---:|
 | Support bot system prompt | 325 | 309 | **5%** | $48 | 12/12 ✅ |
 | RAG context (4 retrieved docs) | 431 | 313 | **27%** | $354 | 13/13 ✅ |
-| Agent instructions + tool specs | 333 | 305 | **8%** | $84 | 17/17 ✅ |
+| Agent instructions + tool specs | 333 | 318 | **5%** | $45 | 17/17 ✅ |
 | Tool output (JSON orders) | 448 | 229 | **49%** | $657 | 11/11 ✅ |
 | Code review request (Python) | 292 | 129 | **56%** | $489 | 9/9 ✅ |
 | Production logs + stack trace | 873 | 691 | **21%** | $546 | 9/9 ✅ |
 | Chat history (8 turns) | 310 | 303 | **2%** | $21 | 11/11 ✅ |
 | Email thread to summarize | 327 | 310 | **5%** | $51 | 12/12 ✅ |
-| **Total** | **3,339** | **2,589** | **22%** | **$2,250** | **94/94** |
+| **Total** | **3,339** | **2,602** | **22%** | **$2,211** | **94/94** |
 
 \* At $3 per 1M input tokens. For your model, multiply by (your price ÷ 3). Tokens counted with OpenAI's `o200k_base` tokenizer.
 
@@ -155,7 +155,7 @@ Supported: `{{var}}`, `{var}`, `${var}`, `<tag>`, `[[var]]`, `%VAR%`
 |---|---:|:---:|:---:|
 | `very-low` | 8% | 94/94 (100%) | 1/1 ✅ |
 | `low` | 22% | 94/94 (100%) | 1/1 ✅ |
-| `medium` | 24% | 94/94 (100%) | 1/1 ✅ |
+| `medium` | 23% | 94/94 (100%) | 1/1 ✅ |
 
 "JSON blocks intact" = every ```json block still parses and holds the same data as the original (null / empty fields are removed on purpose).
 
@@ -167,19 +167,19 @@ Facts lost (if any):
 
 | Provider | Model | Input $/1M tokens | Saved per 1M calls† | Saved per 1B prompt tokens |
 |---|---|---:|---:|---:|
-| Anthropic | Claude Fable 5.2 | $8.00 | $750 | $1,797 |
-| Anthropic | Claude Opus 5.5 | $4.00 | $375 | $898 |
-| Anthropic | Claude Sonnet 5.5 | $2.00 | $188 | $449 |
-| Anthropic | Claude Haiku 5.5 <sub>(up to 100K-token prompts; $0.50 above)</sub> | $0.10 | $9.38 | $22.46 |
-| OpenAI | GPT-6.2 Astra | $8.00 | $750 | $1,797 |
-| OpenAI | GPT-6.2 Sol | $2.00 | $188 | $449 |
-| OpenAI | GPT-6.1 Terra | $1.00 | $93.75 | $225 |
-| OpenAI | GPT-6 Luna | $0.10 | $9.38 | $22.46 |
-| Google | Gemini 4 Carbon | $4.00 | $375 | $898 |
-| Google | Gemini 3.1 Pro <sub>(prompts up to 200K tokens)</sub> | $2.00 | $188 | $449 |
-| Google | Gemini 3.8 Flash <sub>(intro price until Dec 31, 2026; $1.50 from Jan 1, 2027)</sub> | $0.75 | $70.31 | $168 |
+| Anthropic | Claude Fable 5.2 | $8.00 | $737 | $1,766 |
+| Anthropic | Claude Opus 5.5 | $4.00 | $369 | $883 |
+| Anthropic | Claude Sonnet 5.5 | $2.00 | $184 | $441 |
+| Anthropic | Claude Haiku 5.5 <sub>(up to 100K-token prompts; $0.50 above)</sub> | $0.10 | $9.21 | $22.07 |
+| OpenAI | GPT-6.2 Astra | $8.00 | $737 | $1,766 |
+| OpenAI | GPT-6.2 Sol | $2.00 | $184 | $441 |
+| OpenAI | GPT-6.1 Terra | $1.00 | $92.13 | $221 |
+| OpenAI | GPT-6 Luna | $0.10 | $9.21 | $22.07 |
+| Google | Gemini 4 Carbon | $4.00 | $369 | $883 |
+| Google | Gemini 3.1 Pro <sub>(prompts up to 200K tokens)</sub> | $2.00 | $184 | $441 |
+| Google | Gemini 3.8 Flash <sub>(intro price until Dec 31, 2026; $1.50 from Jan 1, 2027)</sub> | $0.75 | $69.09 | $166 |
 
-† Per 1M calls with an average prompt from this benchmark (417 tokens, 94 saved per call). "Per 1B prompt tokens" = 22% of what you would have paid for 1B input tokens. Standard list prices for uncached input, checked 2026-12-04 ([`bench/prices.json`](prices.json)); output tokens are not affected.
+† Per 1M calls with an average prompt from this benchmark (417 tokens, 92 saved per call). "Per 1B prompt tokens" = 22% of what you would have paid for 1B input tokens. Standard list prices for uncached input, checked 2026-12-04 ([`bench/prices.json`](prices.json)); output tokens are not affected.
 
 How to read this honestly:
 - **Prompt caching:** input that hits the provider's cache is billed at roughly 2.5–10% of the normal price, so compressing an already-cached static system prompt saves very little. The savings are real for the parts that change every call: RAG context, tool/JSON output, logs, chat history, documents.

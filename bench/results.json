@@ -105,28 +105,28 @@
       "label": "Agent instructions + tool specs",
       "level": "low",
       "before": 333,
-      "after": 305,
-      "saved": 28,
-      "pct": 8.408408408408409,
+      "after": 318,
+      "saved": 15,
+      "pct": 4.504504504504505,
       "factsKept": 17,
       "factsTotal": 17,
       "missing": [],
       "jsonIntact": null,
-      "dollarsPer1MCalls": 84
+      "dollarsPer1MCalls": 45
     },
     {
       "file": "03-agent-instructions.txt",
       "label": "Agent instructions + tool specs",
       "level": "medium",
       "before": 333,
-      "after": 305,
-      "saved": 28,
-      "pct": 8.408408408408409,
+      "after": 318,
+      "saved": 15,
+      "pct": 4.504504504504505,
       "factsKept": 17,
       "factsTotal": 17,
       "missing": [],
       "jsonIntact": null,
-      "dollarsPer1MCalls": 84
+      "dollarsPer1MCalls": 45
     },
     {
       "file": "04-tool-output-json.txt",
