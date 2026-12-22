@@ -119,6 +119,7 @@ export function removeFiller(text) {
     /\bit is important to note that[,]?\s+/gi,
     /\bit's important to note that[,]?\s+/gi,
     /\bit should be noted that[,]?\s+/gi,
+    /\bit is worth noting that[,]?\s+/gi,
     /\bplease be advised that\s+/gi,
     /\bit goes without saying(?: that)?[,]?\s+/gi,
     /\bwhat this means is that\s+/gi,
@@ -334,11 +335,11 @@ function commentStart(line, marker) {
   return -1;
 }
 
-function stripLineComments(code, { slashes, hashes, keepHeadings }) {
+function stripLineComments(code, { slashes, hashes, keepHeadings, wholeLineSlashesOnly }) {
   return code.split("\n").map(line => {
     if (slashes) {
       const i = commentStart(line, "//");
-      if (i >= 0) line = line.slice(0, i).replace(/[ \t]+$/, "");
+      if (i >= 0 && !(wholeLineSlashesOnly && line.slice(0, i).trim())) line = line.slice(0, i).replace(/[ \t]+$/, "");
     }
     // Outside code fences, "# Title" / "## Rules" is a Markdown heading, not a comment
     if (hashes && !(keepHeadings && /^\s{0,3}#{1,6}\s+\S/.test(line))) {
@@ -352,19 +353,26 @@ function stripLineComments(code, { slashes, hashes, keepHeadings }) {
 
 /**
  * Removes // , # and block comments. String-aware (never cuts "https://x//y" or
- * "a # b"), keeps Markdown headings outside ``` fences, strips # only in
- * #-comment languages and // only in the others (Python `a // 2` is division).
+ * "a # b"). Strips # only inside fences of #-comment languages and // only in
+ * the others (Python `a // 2` is division). Outside fences a line starting with
+ * # is a heading, "#1" or a hashtag, never a comment. In a fence with no
+ * language only whole-line // comments go: `n // 2`, `#include`, `# Title`
+ * and shell `${#a[@]}` could all be code.
  * @risk low | @savings 5–25%
  */
 export function stripCodeComments(text) {
   const out = text.split(/(```[^\n]*\n[\s\S]*?```)/g).map(p => {
     const m = p.match(/^```([^\n]*)\n([\s\S]*?)```$/);
-    if (!m) return stripLineComments(p, { slashes: true, hashes: true, keepHeadings: true })
+    if (!m) return stripLineComments(p, { slashes: true, hashes: false })
       .replace(/\/\*[\s\S]*?\*\//g, "");
     const lang = m[1].trim().split(/\s+/)[0] || "";
     if (NO_COMMENT_LANGS.test(lang)) return p;
-    const hash = HASH_LANGS.test(lang), any = !lang;
-    let code = stripLineComments(m[2], { slashes: !hash, hashes: hash || any, keepHeadings: false });
+    if (!lang) {
+      const code = stripLineComments(m[2], { slashes: true, hashes: false, wholeLineSlashesOnly: true });
+      return "```" + m[1] + "\n" + code + "```";
+    }
+    const hash = HASH_LANGS.test(lang);
+    let code = stripLineComments(m[2], { slashes: !hash, hashes: hash, keepHeadings: false });
     if (!hash) code = code.replace(/\/\*[\s\S]*?\*\//g, "");
     return "```" + m[1] + "\n" + code + "```";
   }).join("");
